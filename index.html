@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Pesantren Sistem Terintegrasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans pb-20">
+
+    <div id="login-screen" class="min-h-screen flex flex-col justify-center items-center p-6 bg-green-800">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md text-center">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-mosque text-3xl text-green-700"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">E-Pesantren</h1>
+            <p class="text-sm text-gray-500 mt-1 mb-6">Portal Informasi & Manajemen Data Santri</p>
+            
+            <div class="flex bg-gray-100 p-1 rounded-xl mb-6">
+                <button onclick="setLoginMode('wali')" id="tab-wali" class="flex-1 py-2 rounded-lg font-bold text-sm bg-white text-green-700 shadow-sm">Wali Santri</button>
+                <button onclick="setLoginMode('tu')" id="tab-tu" class="flex-1 py-2 rounded-lg font-bold text-sm text-gray-500">Staff TU</button>
+            </div>
+
+            <div id="form-wali" class="space-y-4">
+                <input type="number" id="input-nis" placeholder="Masukkan NIS Anak" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600 font-semibold text-center text-lg">
+                <button onclick="prosesLoginWali()" class="w-full bg-green-700 text-white py-3 rounded-xl font-bold hover:bg-green-800 transition shadow-md">Masuk Portal Wali</button>
+            </div>
+
+            <div id="form-tu" class="space-y-4 hidden">
+                <input type="password" id="input-pin-tu" placeholder="Masukkan PIN Petugas" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600 font-semibold text-center text-lg">
+                <button onclick="prosesLoginTU()" class="w-full bg-blue-700 text-white py-3 rounded-xl font-bold hover:bg-blue-800 transition shadow-md">Masuk Sistem TU</button>
+            </div>
+
+            <p id="login-error" class="text-red-500 text-sm mt-3 font-semibold hidden">Akses ditolak. Periksa kembali inputan Anda.</p>
+        </div>
+    </div>
+
+    <div id="main-app" class="max-w-md mx-auto p-4 hidden">
+        <div id="page-santri" class="page-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Profil Santri</h1>
+                <button onclick="logout()" class="text-red-600 bg-red-50 px-3 py-1.5 rounded-lg text-xs font-bold">Keluar</button>
+            </div>
+            <div id="data-santri"></div>
+        </div>
+        <div id="page-akademik" class="page-content hidden"><h1 class="text-2xl font-bold text-gray-800 mb-6">Absensi & Nilai</h1><div id="data-akademik"></div></div>
+        <div id="page-tahfidz" class="page-content hidden"><h1 class="text-2xl font-bold text-gray-800 mb-6">Progres Tahfidz</h1><div id="data-tahfidz" class="space-y-3"></div></div>
+        <div id="page-keuangan" class="page-content hidden"><h1 class="text-2xl font-bold text-gray-800 mb-6">Keuangan & SPP</h1><div id="data-keuangan" class="space-y-3"></div></div>
+
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around p-3 max-w-md mx-auto shadow-lg z-50 rounded-t-xl">
+            <button onclick="switchPage('santri')" class="nav-btn text-green-700 text-center flex-1"><i class="fa fa-user text-xl"></i><span class="block text-[10px] mt-0.5">Profil</span></button>
+            <button onclick="switchPage('akademik')" class="nav-btn text-gray-400 text-center flex-1"><i class="fa fa-book-open text-xl"></i><span class="block text-[10px] mt-0.5">Akademik</span></button>
+            <button onclick="switchPage('tahfidz')" class="nav-btn text-gray-400 text-center flex-1"><i class="fa fa-quran text-xl"></i><span class="block text-[10px] mt-0.5">Tahfidz</span></button>
+            <button onclick="switchPage('keuangan')" class="nav-btn text-gray-400 text-center flex-1"><i class="fa fa-wallet text-xl"></i><span class="block text-[10px] mt-0.5">SPP</span></button>
+        </div>
+    </div>
+
+    <div id="tu-app" class="max-w-md mx-auto p-4 hidden">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Dashboard TU</h1>
+                <p class="text-xs text-gray-500">Input Data e-Pesantren Lite</p>
+            </div>
+            <button onclick="logout()" class="text-red-600 bg-red-50 px-3 py-1.5 rounded-lg text-xs font-bold">Keluar</button>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Pilih Santri</label>
+                <select id="tu-select-santri" class="w-full p-3 border rounded-xl bg-gray-50 font-medium text-sm focus:ring-2 focus:ring-blue-600 outline-none"></select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Kategori Data</label>
+                <select id="tu-kategori" onchange="switchFormTU()" class="w-full p-3 border rounded-xl bg-gray-50 font-medium text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    <option value="Akademik">Rekap Akademik & Absensi</option>
+                    <option value="Tahfidz">Setoran Hafalan Tahfidz</option>
+                    <option value="Keuangan">Tagihan / Pembayaran SPP</option>
+                </select>
+            </div>
+
+            <hr class="my-2">
+
+            <div id="form-tu-akademik" class="tu-subform space-y-3">
+                <input type="text" id="tu-aka-bulan" placeholder="Bulan (Contoh: Juli 2026)" class="w-full p-3 border rounded-xl text-sm">
+                <div class="grid grid-cols-4 gap-2">
+                    <input type="number" id="tu-aka-hadir" placeholder="Hadir" class="p-2 border rounded-lg text-center text-sm">
+                    <input type="number" id="tu-aka-sakit" placeholder="Sakit" class="p-2 border rounded-lg text-center text-sm">
+                    <input type="number" id="tu-aka-izin" placeholder="Izin" class="p-2 border rounded-lg text-center text-sm">
+                    <input type="number" id="tu-aka-alfa" placeholder="Alfa" class="p-2 border rounded-lg text-center text-sm">
+                </div>
+                <input type="number" id="tu-aka-rapor" placeholder="Nilai Rata-rata Rapor (Contoh: 85)" class="w-full p-3 border rounded-xl text-sm">
+            </div>
+
+            <div id="form-tu-tahfidz" class="tu-subform space-y-3 hidden">
+                <input type="text" id="tu-tah-surah" placeholder="Nama Surah Terakhir" class="w-full p-3 border rounded-xl text-sm">
+                <input type="text" id="tu-tah-ayat" placeholder="Ayat (Contoh: 1-10)" class="w-full p-3 border rounded-xl text-sm">
+                <select id="tu-tah-status" class="w-full p-3 border rounded-xl text-sm bg-gray-50">
+                    <option value="Lancar">Lancar (Ziyadah)</option>
+                    <option value="Murajaah">Perlu Murajaah</option>
+                </select>
+            </div>
+
+            <div id="form-tu-keuangan" class="tu-subform space-y-3 hidden">
+                <input type="text" id="tu-keu-bulan" placeholder="Untuk SPP Bulan Apa? (Contoh: Agustus 2026)" class="w-full p-3 border rounded-xl text-sm">
+                <input type="number" id="tu-keu-nominal" placeholder="Nominal (Contoh: 500000)" class="w-full p-3 border rounded-xl text-sm">
+                <select id="tu-keu-status" class="w-full p-3 border rounded-xl text-sm bg-gray-50">
+                    <option value="Belum Lunas">Belum Lunas</option>
+                    <option value="Lunas">Lunas</option>
+                </select>
+                <input type="date" id="tu-keu-tanggal" class="w-full p-3 border rounded-xl text-sm">
+            </div>
+
+            <button onclick="simpanDataTU()" id="btn-simpan-tu" class="w-full bg-blue-700 text-white py-3 rounded-xl font-bold hover:bg-blue-800 transition shadow-md">
+                <i class="fa fa-save mr-2"></i> Simpan ke Google Sheets
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const apiURL = "URL_APPS_SCRIPT_ANDA"; // GANTI DENGAN URL ANDA
+        const PIN_STAFF_TU = "tuadmin123"; // Ganti dengan PIN Keamanan TU Anda
+        let databasePusat = {};
+        let currentMode = 'wali';
+
+        async function sinkronisasiData() {
+            try {
+                const response = await fetch(apiURL);
+                databasePusat = await response.json();
+                populasiDropdownSantri();
+            } catch (e) { console.error("Gagal sinkronisasi data.", e); }
+        }
+
+        function setLoginMode(mode) {
+            currentMode = mode;
+            document.getElementById('login-error').classList.add('hidden');
+            if(mode === 'wali') {
+                document.getElementById('form-wali').classList.remove('hidden');
+                document.getElementById('form-tu').classList.add('hidden');
+                document.getElementById('tab-wali').className = "flex-1 py-2 rounded-lg font-bold text-sm bg-white text-green-700 shadow-sm";
+                document.getElementById('tab-tu').className = "flex-1 py-2 rounded-lg font-bold text-sm text-gray-500";
+            } else {
+                document.getElementById('form-wali').className = "space-y-4 hidden";
+                document.getElementById('form-tu').className = "space-y-4";
+                document.getElementById('tab-wali').className = "flex-1 py-2 rounded-lg font-bold text-sm text-gray-500";
+                document.getElementById('tab-tu').className = "flex-1 py-2 rounded-lg font-bold text-sm bg-white text-blue-700 shadow-sm";
+            }
+        }
+
+        function prosesLoginWali() {
+            const inputNis = document.getElementById('input-nis').value.trim();
+            const santriDitemukan = databasePusat.santri?.find(s => s.NIS.toString() === inputNis);
+            if (santriDitemukan) {
+                filterDanTampilkanData(inputNis, santriDitemukan);
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                switchPage('santri');
+            } else { document.getElementById('login-error').classList.remove('hidden'); }
+        }
+
+        function prosesLoginTU() {
+            const pinInput = document.getElementById('input-pin-tu').value;
+            if(pinInput === PIN_STAFF_TU) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('tu-app').classList.remove('hidden');
+            } else { document.getElementById('login-error').classList.remove('hidden'); }
+        }
+
+        function populasiDropdownSantri() {
+            const select = document.getElementById('tu-select-santri');
+            select.innerHTML = "";
+            databasePusat.santri.forEach(s => {
+                select.innerHTML += `<option value="${s.NIS}">${s.Nama} (${s.NIS})</option>`;
+            });
+        }
+
+        function switchFormTU() {
+            const kat = document.getElementById('tu-kategori').value;
+            document.querySelectorAll('.tu-subform').forEach(f => f.classList.add('hidden'));
+            document.getElementById('form-tu-' + kat.toLowerCase()).classList.remove('hidden');
+        }
+
+        async function simpanDataTU() {
+            const btn = document.getElementById('btn-simpan-tu');
+            const kategori = document.getElementById('tu-kategori').value;
+            const nisSelected = document.getElementById('tu-select-santri').value;
+
+            let payload = { targetSheet: kategori, NIS: nisSelected };
+            
+            if(kategori === "Akademik") {
+                payload.Bulan = document.getElementById('tu-aka-bulan').value;
+                payload.Hadir = document.getElementById('tu-aka-hadir').value || 0;
+                payload.Sakit = document.getElementById('tu-aka-sakit').value || 0;
+                payload.Izin = document.getElementById('tu-aka-izin').value || 0;
+                payload.Alfa = document.getElementById('tu-aka-alfa').value || 0;
+                payload.Rata_Rapor = document.getElementById('tu-aka-rapor').value || 0;
+            } else if(kategori === "Tahfidz") {
+                payload.Surah_Terakhir = document.getElementById('tu-tah-surah').value;
+                payload.Ayat = document.getElementById('tu-tah-ayat').value;
+                payload.Status_Kelancaran = document.getElementById('tu-tah-status').value;
+            } else if(kategori === "Keuangan") {
+                payload.Bulan_Tagihan = document.getElementById('tu-keu-bulan').value;
+                payload.Nominal = document.getElementById('tu-keu-nominal').value;
+                payload.Status_Bayar = document.getElementById('tu-keu-status').value;
+                payload.Tanggal_Bayar = document.getElementById('tu-keu-tanggal').value || "-";
+            }
+
+            btn.innerText = "Menyimpan...";
+            btn.disabled = true;
+
+            try {
+                // Mengirimkan data via POST HTTP ke Google Apps Script
+                await fetch(apiURL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Penting untuk bypass CORS Google Apps Script
+                    body: JSON.stringify(payload)
+                });
+                alert("Data Berhasil Terkirim ke Google Sheets!");
+                sinkronisasiData(); // Perbarui database lokal aplikasi
+            } catch(e) { alert("Gagal menyimpan data."); }
+            
+            btn.innerHTML = `<i class="fa fa-save mr-2"></i> Simpan ke Google Sheets`;
+            btn.disabled = false;
+        }
+
+        // KODE LOGIKA FILTER WALI & LOGOUT SAMA SEPERTI SESI SEBELUMNYA
+        function filterDanTampilkanData(nis, dataProfil) {
+            document.getElementById('data-santri').innerHTML = `
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 text-center mb-4">
+                    <div class="w-24 h-24 bg-green-50 text-green-700 font-bold rounded-full flex items-center justify-center text-3xl mx-auto mb-4 border-2 border-green-200">${dataProfil.Nama.charAt(0)}</div>
+                    <h2 class="text-xl font-bold text-gray-800">${dataProfil.Nama}</h2><p class="text-sm text-gray-500 font-mono mt-0.5">NIS: ${dataProfil.NIS}</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 space-y-3">
+                    <div class="flex justify-between border-b pb-2"><span class="text-gray-400 text-sm">Kelas</span><span class="font-semibold text-gray-800">${dataProfil.Kelas}</span></div>
+                    <div class="flex justify-between border-b pb-2"><span class="text-gray-400 text-sm">Asrama</span><span class="font-semibold text-gray-800">${dataProfil.Kamar}</span></div>
+                    <div class="flex justify-between border-b pb-2"><span class="text-gray-400 text-sm">Wali</span><span class="font-semibold text-gray-800">${dataProfil.Nama_Wali}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-400 text-sm">WA Wali</span><span class="font-semibold text-green-700">${dataProfil.WA_Wali}</span></div>
+                </div>`;
+            const dataAkademik = databasePusat.akademik.filter(a => a.NIS.toString() === nis);
+            const wadahAkademik = document.getElementById('data-akademik');
+            wadahAkademik.innerHTML = dataAkademik.length ? "" : "<p class='text-center text-gray-400 py-10'>Belum ada rekap nilai.</p>";
+            dataAkademik.forEach(item => {
+                wadahAkademik.innerHTML += `<div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-3"><div class="flex justify-between items-center border-b pb-3 mb-3"><span class="font-bold text-green-800 text-lg">Bulan: ${item.Bulan}</span><span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-bold">Rata-Rapor: ${item.Rata_Rapor}</span></div><div class="grid grid-cols-4 gap-2 text-center text-xs font-bold"><div class="bg-green-50 p-2.5 rounded-xl text-green-700"><span class="block text-lg">${item.Hadir}</span>Hdr</div><div class="bg-blue-50 p-2.5 rounded-xl text-blue-700"><span class="block text-lg">${item.Sakit}</span>Skt</div><div class="bg-yellow-50 p-2.5 rounded-xl text-yellow-700"><span class="block text-lg">${item.Izin}</span>Izn</div><div class="bg-red-50 p-2.5 rounded-xl text-red-700"><span class="block text-lg">${item.Alfa}</span>Alf</div></div></div>`;
+            });
+            const dataTahfidz = databasePusat.tahfidz.filter(t => t.NIS.toString() === nis);
+            const wadahTahfidz = document.getElementById('data-tahfidz');
+            wadahTahfidz.innerHTML = dataTahfidz.length ? "" : "<p class='text-center text-gray-400 py-10'>Belum ada catatan hafalan.</p>";
+            dataTahfidz.forEach(item => {
+                wadahTahfidz.innerHTML += `<div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100"><div class="flex justify-between items-center border-b pb-2 mb-2"><span class="font-bold text-gray-800"><i class="fa fa-quran text-green-600 mr-1"></i> Surah ${item.Surah_Terakhir}</span><span class="text-xs text-gray-400">${item.Tanggal.split("T")[0]}</span></div><div class="flex justify-between text-sm"><span class="text-gray-500">Ayat: <b class="text-gray-700">${item.Ayat}</b></span><span class="px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">${item.Status_Kelancaran}</span></div></div>`;
+            });
+            const dataKeuangan = databasePusat.keuangan.filter(k => k.NIS.toString() === nis);
+            const wadahKeuangan = document.getElementById('data-keuangan');
+            wadahKeuangan.innerHTML = dataKeuangan.length ? "" : "<p class='text-center text-gray-400 py-10'>Belum ada tagihan.</p>";
+            dataKeuangan.forEach(item => {
+                const isLunas = item.Status_Bayar === "Lunas";
+                wadahKeuangan.innerHTML += `<div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center"><div><h3 class="font-bold text-gray-800 text-base">SPP ${item.Bulan_Tagihan}</h3><p class="text-sm font-semibold text-green-700 mt-0.5">Rp ${Number(item.Nominal).toLocaleString('id-ID')}</p></div><span class="px-3 py-1 rounded-full text-xs font-bold ${isLunas ? 'bg-green-100 text-green-800':'bg-red-100 text-red-800'}">${item.Status_Bayar}</span></div>`;
+            });
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.replace('text-green-700', 'text-gray-400'));
+            event.currentTarget.classList.replace('text-gray-400', 'text-green-700');
+        }
+
+        function logout() {
+            document.getElementById('input-nis').value = "";
+            document.getElementById('input-pin-tu').value = "";
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('tu-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        sinkronisasiData();
+    </script>
+</body>
+</html>
